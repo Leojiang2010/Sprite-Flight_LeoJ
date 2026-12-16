@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-   
+   [SerializeField] private UIDocument uiDocument;
+    
    private float elapsedTime = 0f;
    
    public static bool gameOver;
@@ -14,15 +15,20 @@ public class GameManager : MonoBehaviour
    public float scoreMultiplier = 10f;
    
    private Label scoreText;
+   private Button restartButton;
+   private bool restartReady;
     
-    [SerializeField] private UIDocument uiDocument;
-    
+   
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
    
     void Start()
     {
         scoreText = uiDocument.rootVisualElement.Q<Label>("scoreLabel");
+        restartButton = uiDocument.rootVisualElement.Q<Button>("RestartButton");
+        restartButton.style.display = DisplayStyle.None;
+
+        restartButton.clicked += ReloadScene;
     }
 
     // Update is called once per frame
@@ -42,6 +48,25 @@ public class GameManager : MonoBehaviour
             scoreText.text = "Score: " + score;
 
         }
+        else
+        {
+            RestartGame();
+        }
+    }
+
+    private void RestartGame()
+    {
+        if(!restartReady)
+        {
+            restartButton.style.display = DisplayStyle.Flex;
+            restartReady = true;
+        }
+    }
+
+    private void ReloadScene()
+    {
+        gameOver = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
 
